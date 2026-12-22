@@ -1,6 +1,7 @@
 // Forge adapters for the ports the core needs: jsm, confluence, store (ledger + KVS) and live.
 // Decisions, reasons, questions and answers are made as the user; reading what the requester may
 // see, sweeping for stand-ins and reminders, and reading pages for the byline are done as the app.
+import { createReady } from '../core/migrate.js';
 import * as forgeApi from '@forge/api';
 import * as realtimePkg from '@forge/realtime';
 import * as sqlPkg from '@forge/sql';
@@ -243,15 +244,18 @@ const CREATE = `CREATE TABLE IF NOT EXISTS decisions (
   INDEX by_issue (issue_key)
 )`;
 
-let migrated;
-const ready = () => (migrated ||= migrationRunner
+// Queued once: queueing again on a retry would run each migration twice.
+migrationRunner
   .enqueue('v001_create_decisions', CREATE)
   .enqueue('v002_decision_extras', `ALTER TABLE decisions
     ADD COLUMN asset_key VARCHAR(64) NULL,
     ADD COLUMN asset_label VARCHAR(255) NULL,
     ADD COLUMN evidence VARCHAR(255) NULL,
-    ADD COLUMN spoken TINYINT(1) NOT NULL DEFAULT 0`)
-  .run().catch((e) => { migrated = null; throw e; }));
+    ADD COLUMN spoken TINYINT(1) NOT NULL DEFAULT 0`);
+const ready = createReady({
+  run: () => migrationRunner.run(),
+  probe: () => sql.prepare('SELECT id, asset_key, asset_label, evidence, spoken FROM decisions LIMIT 1').execute(),
+});
 
 // Every field of a decision row has a column: a field missing here is silently lost on Forge
 // (the harness keeps whole objects), so test/columns.test.js checks this list against the core.

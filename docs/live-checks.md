@@ -24,19 +24,22 @@ Checked on Dec 22 2026 on an Atlassian demo site, first by running the app's own
 | Sign off a Confluence page, and the line under its title says so | Pass |
 | Edit a signed-off page with no change note: the line says "Changed since sign-off" and the editor is asked why | Pass |
 | Approving with a reason answers Jira's own approval | Pass |
-| Asking the requester a question from the panel | Pass (sending it; nobody has answered one live) |
+| Asking the requester a question from the panel | Pass |
+| The requester answers in the customer portal, and the approver's open panel shows it without a reload | Pass (one person played both parts) |
 | Naming a stand-in from the panel, finding them by name | Pass |
 | The stand-in joins a waiting request when it's opened | Pass |
-| A Rovo Studio agent calls four of the five tools: why decided, waiting on me, declines, page sign-off | Pass |
+| The stand-in joins requests nobody has opened, as soon as they're saved | Pass |
+| A decision on a request with an Assets object records that object | Pass |
+| First run on a new install with an empty database | Pass |
+| A Rovo Studio agent calls all five tools | Pass |
 
 ## Tested only on the local harness
 
 These are covered by tests and the local harness, but have not been confirmed on a real site:
 - answering as a portal-only customer (someone with no Jira licence)
-- a requester answering a question
-- a stand-in joining the moment they're saved, without opening the request
 - the photo upload and the microphone inside Forge's frame
-- the asset decisions tool, and any of the tools from an MCP client outside Atlassian
+- the agent tools called from an MCP client outside Atlassian
+- two calls arriving together on a brand new install
 - the Bitbucket merge check on a real pull request
 
 ## Found by running it live
@@ -50,3 +53,4 @@ These are covered by tests and the local harness, but have not been confirmed on
 - A stand-in was only ever added by the hourly check. They now join when they're saved or when a request is opened.
 - Jira and Confluence were separate installs with separate storage, so an agent on the Jira side couldn't see page sign-offs. The app is now one install, with Confluence optional.
 - Confluence can save one edit as two versions seconds apart, which asked for two reasons. The same person's saves within ten minutes now count as one edit.
+- A database migration failed once in the production logs. The likely cause is two calls running it together, where the second finds the columns already added. That call now checks whether the table is ready before giving up.
