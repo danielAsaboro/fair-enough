@@ -106,6 +106,7 @@ function ReasonForm({ mode, issueKey, requesterFirst, busy, error, onSubmit, onA
   return (
     <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <label>
+        {mode === 'owed' && <span className="tag owed-tag">Reason owed</span>}
         <span className="caption">{asking ? `Question for ${requesterFirst || 'the requester'}` : 'Reason'}</span>
         <textarea
           ref={box}

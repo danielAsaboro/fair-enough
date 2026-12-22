@@ -106,3 +106,6 @@
   .reason { font-size: 16px; line-height: 24px; }
   .stamp-btn { padding: 0 10px; font-size: 12px; letter-spacing: 0.1em; }
 }
+
+.owed-tag { margin-bottom: 12px; }
+.owed-tag + .caption { display: block; }
