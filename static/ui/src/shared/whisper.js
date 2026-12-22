@@ -1,9 +1,14 @@
 // Main-thread handle for the speech worker.
 
+import workerUrl from './whisper.worker.js?worker&url';
+
 export const MODEL = 'onnx-community/whisper-tiny';
 
 export function createWhisper({ onProgress, encoderDtype } = {}) {
-  const worker = new Worker(new URL('./whisper.worker.js', import.meta.url), { type: 'module' });
+  // A worker started from its own URL gets the CDN's stricter policy, which blocks WebAssembly. One started
+  // from a blob inherits this page's policy, the one the manifest sets.
+  const entry = `import ${JSON.stringify(new URL(workerUrl, import.meta.url).href)};`;
+  const worker = new Worker(URL.createObjectURL(new Blob([entry], { type: 'text/javascript' })), { type: 'module' });
   const pending = new Map();
   const files = {};
   let readyResolve, readyReject;

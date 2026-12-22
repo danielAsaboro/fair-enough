@@ -10,7 +10,7 @@ async function load({ modelBase, model, encoderDtype = 'fp16' }) {
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
   env.localModelPath = modelBase;
-  env.backends.onnx.wasm.wasmPaths = { wasm: new URL(ortWasm, self.location.href).href, mjs: new URL(ortMjs, self.location.href).href };
+  env.backends.onnx.wasm.wasmPaths = { wasm: new URL(ortWasm, import.meta.url).href, mjs: new URL(ortMjs, import.meta.url).href };
   env.backends.onnx.wasm.numThreads = 1; // Forge iframes are not cross-origin isolated.
   transcriber = await pipeline('automatic-speech-recognition', model, {
     dtype: { encoder_model: encoderDtype, decoder_model_merged: 'q8' },
