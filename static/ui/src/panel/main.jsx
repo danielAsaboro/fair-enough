@@ -296,6 +296,8 @@ function Panel() {
         const known = new Set((data?.decisions || []).map((d) => d.id));
         setFreshId(next.decisions.find((d) => !known.has(d.id))?.id || null);
         setData(next);
+        // Jira's own approval and status sit beside this panel; ask it to catch up.
+        view.refresh?.().catch(() => {});
       }
       return next;
     } catch (e) {
@@ -317,12 +319,15 @@ function Panel() {
   const isApprover = !!data.viewerName;
   const others = data.waitingOn.filter((n) => !(data.canDecide && n === data.viewerName));
   const openQuestion = data.questions.find((q) => !q.answer);
+  // Once there's a decision, the reason comes first; until then, where the request stands does.
+  const decided = data.decisions.length > 0;
+  const receipt = <Receipt status={data.status} assets={data.assets} />;
   const nothing = !data.decisions.length && !data.waitingOn.length && !data.status;
 
   return (
     <div ref={root} className="panel">
       {nothing && <p className="mono waiting">No approval on this request</p>}
-      <Receipt status={data.status} assets={data.assets} />
+      {!decided && receipt}
 
       {(data.decisions.length > 0 || data.canDecide || data.questions.length > 0) && (
         <ul className="slips">
@@ -365,6 +370,8 @@ function Panel() {
           )}
         </ul>
       )}
+
+      {decided && receipt}
 
       {others.length > 0 && <p className="mono waiting">Waiting on {others.join(', ')}</p>}
       {data.covered.map((c) => (

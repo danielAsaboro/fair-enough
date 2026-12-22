@@ -57,7 +57,10 @@ function Sheet() {
     try {
       const next = await invoke(fn, payload);
       if (next?.error) setError(next.error.message);
-      else setData(next);
+      else {
+        setData(next);
+        view.refresh?.().catch(() => {}); // the line under the page title
+      }
     } catch (e) {
       setError(e.message);
     } finally {
@@ -70,11 +73,6 @@ function Sheet() {
 
   return (
     <div ref={root} className="panel sheet">
-      <header className="sheet-head">
-        <h1>{data.title}</h1>
-        <span className="mono">v{data.version}</span>
-      </header>
-
       {last && (
         <ul className="slips">
           <li className="slip">
@@ -115,7 +113,7 @@ function Sheet() {
 
       {data.owed > 0 ? (
         <p className="mono waiting">{data.owed} edit{data.owed === 1 ? '' : 's'} to explain before sign-off</p>
-      ) : (
+      ) : last?.version === data.version ? null : (
         <ul className="slips">
           <li className="slip">
             <div className="slip-head"><span className="name">Sign off v{data.version}</span></div>

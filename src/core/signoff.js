@@ -44,6 +44,7 @@ export function createSignoff({ confluence, store, now = () => new Date().toISOS
     if (!checked.ok) throw new DecisionError(checked.code);
     const v = await view({ pageId, accountId });
     if (v.owed > 0) throw new DecisionError('EDITS_UNEXPLAINED');
+    if (v.lastSignoff?.version === v.version) throw new DecisionError('ALREADY_SIGNED');
     const rec = await load(pageId);
     const row = { version: v.version, accountId, displayName, decision: VERB[decision], reason: checked.reason, at: now() };
     rec.signoffs.push(row);

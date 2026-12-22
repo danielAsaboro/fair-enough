@@ -93,3 +93,16 @@
 .panel > .link-btn { width: auto; max-width: none; }
 .check.pass { color: var(--stamp-yes); }
 .check.fail { color: var(--stamp-no); }
+
+/* The customer portal gives the panel a column about 210px wide. */
+.kv dt { min-width: 0; flex: 0 1 auto; }
+.kv dd { flex: 1 0 auto; max-width: 60%; }
+@media (max-width: 300px) {
+  .panel { padding: 12px 10px; gap: 16px; }
+  .slips { gap: 16px; }
+  .receipt, .away { padding: 12px 14px; }
+  .slip-head { padding: 12px 14px 8px; }
+  .slip-body { padding: 8px 14px; }
+  .reason { font-size: 16px; line-height: 24px; }
+  .stamp-btn { padding: 0 10px; font-size: 12px; letter-spacing: 0.1em; }
+}

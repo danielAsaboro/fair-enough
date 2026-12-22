@@ -46,7 +46,7 @@ export function createStatus({ jsm, store, decisions }) {
             statusName: base.statusName,
             statusCategory: base.statusCategory,
             assigneeName: show.assignee ? base.assigneeName || null : undefined,
-            sla: show.sla ? (base.sla || []).map((s) => ({ name: s.name, words: slaWords(s), breached: !!s.breached, completed: !!s.completed })).filter((s) => s.words).slice(0, 3) : undefined,
+            sla: show.sla ? (base.sla || []).map((s) => ({ name: s.name, words: slaWords(s), breached: !!s.breached, completed: !!s.completed })).filter((s) => s.words && !/close/i.test(s.name)).sort((a, b) => /approv/i.test(b.name) - /approv/i.test(a.name)).slice(0, 2) : undefined,
             links: show.links ? base.links || [] : undefined,
           }
         : null,

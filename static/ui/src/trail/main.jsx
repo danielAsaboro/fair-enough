@@ -146,8 +146,7 @@ function Trail() {
   if (!data) {
     return (
       <main className="trail" aria-busy="true">
-        <header><h1>Decision trail</h1></header>
-        <div className="skeleton" aria-hidden="true"><i /><i /><i /></div>
+                <div className="skeleton" aria-hidden="true"><i /><i /><i /></div>
       </main>
     );
   }
@@ -157,11 +156,9 @@ function Trail() {
   return (
     <main className="trail">
       <header>
-        <h1>Decision trail</h1>
+        {data.canAdminister && data.sample ? <Sample sample={data.sample} onDone={reload} /> : <span />}
         <button className="ink-btn ghost" onClick={() => download(rows)} disabled={!rows.length}>Export CSV</button>
       </header>
-
-      {data.canAdminister && data.sample && <Sample sample={data.sample} onDone={reload} />}
 
       <section className="total">
         <p className="figure">

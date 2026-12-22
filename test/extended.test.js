@@ -180,6 +180,7 @@ test('Confluence: an edit without a note is owed by its editor, and blocks sign-
   assert.equal(v.edits.find((e) => e.number === 2).source, 'later');
   await w.signoff.signoff({ pageId: '100', accountId: 'sam', displayName: 'Sam Ortiz', decision: 'approve', reason: 'Matches the HR handbook' });
   assert.equal((await w.signoff.byline({ pageId: '100' })).title, 'Signed off by Sam Ortiz');
+  await assert.rejects(w.signoff.signoff({ pageId: '100', accountId: 'sam', displayName: 'Sam Ortiz', decision: 'approve', reason: 'Signing the same version again' }), code('ALREADY_SIGNED'));
   await w.confluence.edit('100', 'ben', 'Added the taxi rule');
   assert.equal((await w.signoff.byline({ pageId: '100' })).title, 'Changed since sign-off · 1 edit');
   const tool = await w.handlers.actions['page-signoff']({ pageId: '100' });

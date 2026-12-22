@@ -14,6 +14,7 @@ const MESSAGES = {
   NOTHING_OWED: 'No reason is owed here.',
   NOT_EDITOR: 'Only the person who made this edit can explain it.',
   EDITS_UNEXPLAINED: 'Every edit since the last sign-off needs a reason first.',
+  ALREADY_SIGNED: 'This version already has a sign-off.',
   BAD_DECISION: 'Choose approve or decline.',
   BAD_STAND_IN: 'Pick someone else to stand in.',
   BAD_DATES: 'Pick a start and an end date, in order.',

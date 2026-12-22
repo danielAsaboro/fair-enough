@@ -1,5 +1,3 @@
-.sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.sheet-head h1 { margin: 0; font: 400 24px/30px var(--serif); }
 .edits h2 { margin: 0 0 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
 .edits ul { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
 .edit { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--rule); }
