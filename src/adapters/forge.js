@@ -207,7 +207,8 @@ export const jsm = {
     return r.issueKey;
   },
   async deleteRequest(issueKey) {
-    await json(await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}`, { method: 'DELETE' }), 'delete request');
+    const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}`, { method: 'DELETE' });
+    if (res.status !== 404) await json(res, 'delete request'); // already gone is fine
   },
 
   // For agent tools: can the calling user open this request or project themselves?

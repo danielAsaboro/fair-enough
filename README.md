@@ -46,7 +46,7 @@ Approvers can also ask the requester a question first, attach a photo, or speak 
 - **Confluence:** sign a page off with a reason. Any later edit without a change note is owed one before the page can be signed off again.
 - **Bitbucket** ([`bitbucket/`](bitbucket), a second app, because Forge doesn't mix Bitbucket and Jira permissions): a merge check fails while any reviewer's verdict has no reason.
 
-**For agents:** five read-only tools over Atlassian's MCP server. Why was this decided, what's waiting on me, what was declined and why, decisions about an asset, and a page's sign-off. Each answers only for what the caller can already open.
+**For agents:** five read-only tools ([SKILL.md](skills/fair-enough/SKILL.md)) over Atlassian's MCP server. Why was this decided, what's waiting on me, what was declined and why, decisions about an asset, and a page's sign-off. Each answers only for what the caller can already open.
 
 ## How it works
 

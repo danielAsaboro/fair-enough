@@ -83,14 +83,23 @@ function ReasonForm({ mode, issueKey, requesterFirst, busy, error, onSubmit, onA
     setReason((r) => (r.trim() ? `${r.trim()} ${text}` : text));
   }, []);
 
-  function submit(decision) {
+  async function submit(decision) {
     if (busy) return;
     if (!valid) {
       setTried(true);
       box.current?.focus();
       return;
     }
-    if (asking) return onAsk(reason);
+    if (asking) {
+      // The question must not be left behind as a draft reason.
+      if (await onAsk(reason)) {
+        setReason('');
+        setTried(false);
+        setSpoken(false);
+        setAsking(false);
+      }
+      return;
+    }
     onSubmit({ decision, reason, evidence, spoken });
   }
 
