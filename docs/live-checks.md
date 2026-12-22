@@ -37,7 +37,7 @@ Checked on Dec 22 2026 on an Atlassian demo site, first by running the app's own
 
 These are covered by tests and the local harness, but have not been confirmed on a real site:
 - answering as a portal-only customer (someone with no Jira licence)
-- the photo upload and the microphone inside Forge's frame
+- the photo upload and the microphone inside Forge's frame (v2.12.0 fixes speech recognition being blocked by the frame's security policy; checked only under a copy of that policy)
 - the agent tools called from an MCP client outside Atlassian
 - two calls arriving together on a brand new install
 - the Bitbucket merge check on a real pull request
