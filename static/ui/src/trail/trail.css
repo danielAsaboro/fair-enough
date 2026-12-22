@@ -1,0 +1,64 @@
+.trail { max-width: 960px; margin: 0 auto; padding: 32px 24px 48px; display: grid; gap: 32px; }
+.trail > * { margin: 0; min-width: 0; }
+.trail header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.trail h1 { margin: 0; font: 400 32px/40px var(--serif); letter-spacing: -0.01em; }
+
+/* The total, set like the bottom line of a receipt. */
+.total { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 20px 24px; background: var(--paper); border-radius: 10px; }
+.figure { margin: 0; font: 600 56px/56px var(--mono); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.figure span { color: var(--ink-soft); font-weight: 400; }
+.total-side { display: grid; gap: 8px; justify-items: start; min-width: 0; flex: 1 1 240px; }
+.total-side .caption { margin: 0; }
+.tally { display: flex; flex-wrap: wrap; gap: 3px; }
+.tally i { width: 6px; height: 18px; background: var(--ink); }
+.tally i.owed { background: transparent; box-shadow: inset 0 0 0 1.5px var(--owed); }
+.tally-bar { width: 100%; max-width: 360px; height: 6px; background: var(--rule); }
+.tally-bar span { display: block; height: 100%; background: var(--ink); }
+.owed-link { padding: 0; border: 0; background: none; cursor: pointer; font: 700 12px/16px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--owed); text-decoration: underline; text-underline-offset: 3px; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; }
+.segments { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; }
+.segments button { height: 33px; padding: 0 14px; border: 0; background: transparent; cursor: pointer; font: 700 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.segments button + button { border-left: 1.5px solid var(--ink); }
+.segments button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.segments button:focus-visible { outline-offset: -4px; }
+.field { display: block; }
+.box { height: 36px; padding: 0 8px; border: 1.5px solid var(--rule); border-radius: 4px; background: var(--paper); font: 13px/1 var(--mono); }
+.box:hover { border-color: var(--ink-soft); }
+.box:disabled { opacity: 0.5; }
+.filters .box { width: 152px; }
+
+/* The ledger: dated sections, ruled entries. */
+.ledger { display: grid; gap: 24px; }
+.day { display: grid; grid-template-columns: 112px 1fr; gap: 0 24px; }
+.day h2 { margin: 0; padding-top: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.day ul { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+.entry { display: grid; grid-template-columns: 64px 96px 1fr; grid-template-areas: 'key mark why' '. . meta'; gap: 4px 16px; align-items: start; padding: 14px 0; border-bottom: 1px dashed var(--rule); }
+.entry .key { grid-area: key; font: 600 13px/24px var(--mono); text-decoration: none; }
+.entry .key:hover { text-decoration: underline; text-underline-offset: 3px; }
+.entry .mark { grid-area: mark; line-height: 24px; }
+.entry .why { grid-area: why; margin: 0; font: 16px/24px var(--serif); overflow-wrap: anywhere; }
+.entry .by { grid-area: meta; font-size: 12px; line-height: 16px; color: var(--ink-soft); }
+.entry time { grid-area: meta; justify-self: end; }
+.none { padding: 24px 0; text-align: center; }
+
+.settings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; padding-top: 24px; border-top: 1.5px solid var(--ink); }
+.settings .box { width: 240px; }
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+
+@media (max-width: 640px) {
+  .trail { padding: 24px 16px 40px; gap: 24px; }
+  .trail h1 { font-size: 26px; line-height: 32px; }
+  .figure { font-size: 44px; line-height: 44px; }
+  .day { grid-template-columns: 1fr; }
+  .day h2 { padding: 0 0 8px; }
+  .entry { grid-template-columns: 64px 1fr; grid-template-areas: 'key mark' 'why why' 'meta meta'; }
+  .filters .field, .filters .box, .settings .box { width: 100%; }
+}
+.shown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; padding: 0; border: 0; width: 100%; }
+.shown legend { width: 100%; padding: 0; margin-bottom: 4px; }
+.box.narrow { width: 96px; }
+.sample { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.sample p { margin: 0; }
+.sample a { margin-left: 8px; font-weight: 700; color: var(--ink); }
