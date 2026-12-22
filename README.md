@@ -6,13 +6,12 @@
 
 Fair Enough makes every approval decision carry a reason, and shows it to the person who asked.
 
-<p>
-  <img src="docs/images/refused.png" width="260" alt="Declining without a reason is refused: the ruled lines turn red and ask for the reason first">
-  <img src="docs/images/requester.png" width="260" alt="The requester's page: declined by Ada Obi, with the reason she wrote and a red Declined stamp">
-  <img src="docs/images/owed.png" width="260" alt="A decision made with Jira's own button has no reason, so the approver is asked for it on the same slip">
-</p>
+![In real Jira: declined with a reason in Fair Enough's panel, and Jira's own status beside it already reads Resolved, Declined](docs/images/live-decided.jpg)
 
-<sub>Screens captured from the local harness in this repo.</sub>
+<p>
+  <img src="docs/images/live-refused.jpg" width="49%" alt="Declining without a reason is refused: the ruled lines turn red and ask for the reason first">
+  <img src="docs/images/live-owed.jpg" width="49%" alt="Someone used Jira's own Decline button, so the same slip says Reason owed and asks them for it">
+</p>
 
 **Judging this?** [JUDGES.md](JUDGES.md) is a ten-minute path with what you should see at each step. [docs/live-checks.md](docs/live-checks.md) says what has run on a real Atlassian site and what hasn't.
 
@@ -30,21 +29,20 @@ An approver in Jira Service Management can decline a request without a word. ["A
 | The approver is on holiday | The request waits | Their stand-in joins the live approval, and slow decisions get a reminder |
 | "Why do we decline things?" | Read every ticket | One trail with a count and a CSV |
 
+![The customer portal: the reason comes first in the panel, and is in the request's activity too](docs/images/live-portal.jpg)
+
 It keeps Jira's native approvals. Nothing is replaced, so your workflows, SLAs and emails carry on as they are.
 
-![The decision trail: 14 of 16 reasons recorded, two owed, with each decision, its reason and its approver by day](docs/images/trail.png)
+![The decision trail inside a Jira project: reasons recorded, reasons owed, and every decision by day](docs/images/live-trail.jpg)
 
 Approvers can also ask the requester a question first, attach a photo, or speak the reason: the speech model runs in the browser, so the audio never leaves the device.
 
 **The same rule in two more places**
 
-<p>
-  <img src="docs/images/confluence.png" width="300" alt="A Confluence sign-off sheet: signed off with a reason, and one later edit still owes its reason">
-  <img src="docs/images/bitbucket.png" width="300" alt="A Bitbucket pull request: an approval with no reason fails the merge check until the reviewer explains it">
-</p>
+![A Confluence page with "Signed off by" under its title, opened to show the reason](docs/images/live-confluence.jpg)
 
 - **Confluence:** sign a page off with a reason. Any later edit without a change note is owed one before the page can be signed off again.
-- **Bitbucket** ([`bitbucket/`](bitbucket), a second app, because Forge doesn't mix Bitbucket and Jira permissions): a merge check fails while any reviewer's verdict has no reason.
+- **Bitbucket** ([`bitbucket/`](bitbucket), a second app, because Forge doesn't mix Bitbucket and Jira permissions; tested on the local harness so far): a merge check fails while any reviewer's verdict has no reason.
 
 **For agents:** five read-only tools ([SKILL.md](skills/fair-enough/SKILL.md)) over Atlassian's MCP server. Why was this decided, what's waiting on me, what was declined and why, decisions about an asset, and a page's sign-off. Each answers only for what the caller can already open.
 

@@ -110,7 +110,7 @@ function Sample({ sample, onDone }) {
         {busy ? 'Working…' : sample.loaded ? 'Remove sample' : 'Load sample'}
       </button>
       {sample.loaded && sample.requests.length > 0 && (
-        <p className="mono">Waiting on you {sample.requests.map((k) => (
+        <p className="mono">Try {sample.requests.map((k) => (
           <a key={k} href={`/browse/${k}`} onClick={(e) => { e.preventDefault(); router.open(`/browse/${k}`); }}>{k}</a>
         ))}</p>
       )}
