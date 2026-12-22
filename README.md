@@ -68,7 +68,7 @@ The reason is written before Jira is told, and taken back if Jira refuses. So a 
 
 ## Privacy and permissions
 
-No data leaves Atlassian. There is no outside server and no external AI, and Forge reports both apps as eligible for Runs on Atlassian.
+No data leaves Atlassian ([privacy](PRIVACY.md)). There is no outside server and no external AI, and Forge reports both apps as eligible for Runs on Atlassian.
 
 | Permission | Why |
 |---|---|
