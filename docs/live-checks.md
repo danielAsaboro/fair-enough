@@ -41,6 +41,7 @@ These are covered by tests and the local harness, but have not been confirmed on
 - the agent tools called from an MCP client outside Atlassian
 - two calls arriving together on a brand new install
 - the Bitbucket merge check on a real pull request
+- the hourly check finding waiting requests by itself, since its search was fixed
 
 ## Found by running it live
 
