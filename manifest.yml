@@ -1,0 +1,178 @@
+modules:
+  jiraServiceManagement:portalRequestDetailPanel:
+    - key: fair-enough-portal-panel
+      title: Fair Enough
+      resource: panel
+      resolver:
+        function: panel-resolver
+      unlicensedAccess:
+        - unlicensed
+        - customer
+  jira:issuePanel:
+    - key: fair-enough-issue-panel
+      title: Fair Enough
+      icon: resource:panel;icon.svg
+      resource: panel
+      resolver:
+        function: panel-resolver
+  jira:projectPage:
+    - key: fair-enough-trail
+      title: Decision trail
+      resource: trail
+      resolver:
+        function: trail-resolver
+  confluence:contentBylineItem:
+    - key: fair-enough-byline
+      title: Sign-off
+      resource: page
+      resolver:
+        function: page-resolver
+      dynamicProperties:
+        function: byline-props
+  scheduledTrigger:
+    - key: fair-enough-sweep
+      function: sweep
+      interval: hour
+  trigger:
+    - key: fair-enough-issue-updated
+      function: on-issue-updated
+      events:
+        - avi:jira:updated:issue
+  sql:
+    - key: fair-enough-ledger
+      engine: mysql
+  action:
+    - key: fair-enough-why-decided
+      name: Why a request was approved or declined
+      function: why-decided-action
+      actionVerb: GET
+      description: |
+        For one Jira Service Management request, list every approval decision: who decided, when,
+        whether it was approved or declined, and the reason they gave. Says when a reason is still owed.
+      inputs:
+        issueKey:
+          title: Request key
+          type: string
+          required: true
+          description: The request key, for example PUR-12
+    - key: fair-enough-waiting-on-me
+      name: Requests waiting on my approval
+      function: waiting-on-me-action
+      actionVerb: GET
+      description: |
+        List the Jira Service Management requests that are waiting for the current user's approval,
+        newest first, with the summary and the requester.
+    - key: fair-enough-declines
+      name: Declined requests and their reasons
+      function: declines-action
+      actionVerb: GET
+      description: |
+        List the declined approval decisions in one service project for a period, each with its reason,
+        plus how many declines have a recorded reason and how many still owe one.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The service project key, for example PUR
+        from:
+          title: From date
+          type: string
+          required: false
+          description: First day to include, as YYYY-MM-DD
+        to:
+          title: To date
+          type: string
+          required: false
+          description: Last day to include, as YYYY-MM-DD
+    - key: fair-enough-asset-decisions
+      name: Approval decisions on an asset
+      function: asset-decisions-action
+      actionVerb: GET
+      description: |
+        For one Assets object (a laptop, licence, room or vehicle), list every approval decision on
+        requests about it, with who decided, when and why, plus how many still owe a reason.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The service project key, for example PUR
+        assetKey:
+          title: Asset key
+          type: string
+          required: true
+          description: The Assets object key, for example HW-42
+    - key: fair-enough-page-signoff
+      name: Confluence page sign-off and edits since
+      function: page-signoff-action
+      actionVerb: GET
+      description: |
+        For one Confluence page, say who last signed it off, at which version and why, and list every
+        edit since then with its author and reason, marking edits whose reason is still owed.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: true
+          description: The Confluence page ID, the number in the page URL
+  rovo:mcp:
+    - key: fair-enough-mcp
+      name: Fair Enough
+      tools:
+        - fair-enough-why-decided
+        - fair-enough-waiting-on-me
+        - fair-enough-declines
+        - fair-enough-asset-decisions
+        - fair-enough-page-signoff
+  function:
+    - key: panel-resolver
+      handler: index.panelResolver
+    - key: trail-resolver
+      handler: index.trailResolver
+    - key: on-issue-updated
+      handler: index.onIssueUpdated
+    - key: why-decided-action
+      handler: index.whyDecidedAction
+    - key: waiting-on-me-action
+      handler: index.waitingOnMeAction
+    - key: declines-action
+      handler: index.declinesAction
+    - key: asset-decisions-action
+      handler: index.assetDecisionsAction
+    - key: page-signoff-action
+      handler: index.pageSignoffAction
+    - key: page-resolver
+      handler: index.pageResolver
+    - key: byline-props
+      handler: index.bylineProps
+    - key: sweep
+      handler: index.sweep
+resources:
+  - key: panel
+    path: static/ui/dist/panel
+  - key: trail
+    path: static/ui/dist/trail
+  - key: page
+    path: static/ui/dist/page
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - read:jira-user
+    - read:cmdb-object:jira
+    - read:cmdb-attribute:jira
+    - read:cmdb-type:jira
+    - read:page:confluence
+    - read:confluence-user
+  content:
+    scripts:
+      - 'unsafe-eval'
+      - 'blob:'
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/e765fc4a-78ea-4a2f-b485-18fabbbcbd2c

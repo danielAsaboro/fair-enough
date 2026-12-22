@@ -1,0 +1,12 @@
+node_modules/
+static/ui/node_modules/
+static/ui/dist/
+static/ui/public/models/
+static/ui/public/ort/
+dev/.data/
+.env
+*.log
+static/ui/panel/public/models/
+bitbucket/static/
+bitbucket/node_modules/
+.DS_Store

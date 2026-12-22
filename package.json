@@ -1,0 +1,24 @@
+{
+  "name": "fair-enough",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fair Enough for Jira Service Management: every approval decision carries a reason the requester can read.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "ui:build": "npm --prefix static/ui run build",
+    "dev": "node dev/server.mjs",
+    "model:fetch": "node scripts/fetch-model.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.4.0",
+    "@forge/kvs": "^2.1.1",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.0",
+    "@forge/realtime": "^1.0.3"
+  },
+  "devDependencies": {
+    "@forge/cli": "^15.0.0"
+  }
+}
