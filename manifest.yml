@@ -173,6 +173,11 @@ permissions:
       - 'unsafe-eval'
       - 'blob:'
 app:
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   runtime:
     name: nodejs22.x
   id: ari:cloud:ecosystem::app/e765fc4a-78ea-4a2f-b485-18fabbbcbd2c

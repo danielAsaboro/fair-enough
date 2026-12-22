@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createDecisions, DecisionError } from '../src/core/decisions.js';
 import { createTrail } from '../src/core/trail.js';
 import { createStatus, slaWords, myRequestsCsv } from '../src/core/status.js';
@@ -215,4 +216,46 @@ test('an SLA that has not started is left out', async () => {
   w.jsm.getRequestStatus = async () => ({ summary: 's', statusName: 'x', sla: [{ name: 'Later', remainingMs: null, completed: false }, { name: 'Now', remainingMs: 2 * H, completed: false }] });
   const v = await w.status.requestStatus({ issueKey: 'PUR-1', accountId: 'maya' });
   assert.deepEqual(v.status.sla.map((s) => s.name), ['Now']);
+});
+
+test('saving a stand-in, or opening a request, adds them without waiting for the hourly check', async () => {
+  const today = new Date(Date.parse('2026-12-18T00:00:00Z')).toISOString().slice(0, 10);
+  const away = { displayName: 'Ada Obi', standInId: 'ben', standInName: 'Ben Carter', from: today, to: '2026-12-24' };
+  const names = (w) => w.state.issues['PUR-1'].approvals[0].approvers.map((p) => p.accountId);
+
+  const saved = world();
+  await saved.handlers.panel.setAway({ payload: away, ctx: { issueKey: 'IT-7', accountId: 'ada' } });
+  assert.deepEqual(names(saved), ['ada', 'ben']);
+
+  const opened = world();
+  await opened.cover.setAway({ accountId: 'ada', ...away });
+  assert.deepEqual(names(opened), ['ada']);
+  await opened.handlers.panel.load({ payload: {}, ctx: { issueKey: 'PUR-1', accountId: 'maya' } });
+  await opened.handlers.panel.load({ payload: {}, ctx: { issueKey: 'PUR-1', accountId: 'maya' } });
+  assert.deepEqual(names(opened), ['ada', 'ben']);
+  assert.equal(opened.state.comments.filter((c) => c.body.includes('is away until')).length, 1);
+  assert.equal(opened.state.comments.length, 1, 'opening a request never sends a reminder');
+});
+
+test('approval searches use the field name Jira has: approvals, not approval', () => {
+  const src = readFileSync(new URL('../src/adapters/forge.js', import.meta.url), 'utf8');
+  const fields = [...src.matchAll(/jql: '(\w+) = (?:myPending|pending)\(\)/g)].map((m) => m[1]);
+  assert.deepEqual(fields, ['approvals', 'approvals']);
+});
+
+test('one edit that Confluence saves as several versions owes one reason', async () => {
+  const w = world();
+  const v = w.state.pages[100].versions;
+  await w.signoff.signoff({ pageId: '100', accountId: 'sam', displayName: 'Sam Ortiz', decision: 'approve', reason: 'Baseline for the new policy' });
+  v.push({ number: 2, authorId: 'ben', createdAt: '2026-12-18T11:00:00.000Z', message: '' });
+  v.push({ number: 3, authorId: 'ben', createdAt: '2026-12-18T11:00:20.000Z', message: '' });
+  let view = await w.signoff.view({ pageId: '100', accountId: 'ben' });
+  assert.deepEqual(view.edits.map((e) => e.number), [3]);
+  await w.signoff.explain({ pageId: '100', accountId: 'ben', version: 3, reason: 'Added the new travel limits' });
+  assert.equal((await w.signoff.view({ pageId: '100', accountId: 'ben' })).owed, 0);
+  // Someone else's save, or one made much later, is its own edit.
+  v.push({ number: 4, authorId: 'kofi', createdAt: '2026-12-18T11:01:00.000Z', message: '' });
+  v.push({ number: 5, authorId: 'kofi', createdAt: '2026-12-18T13:00:00.000Z', message: '' });
+  view = await w.signoff.view({ pageId: '100', accountId: 'kofi' });
+  assert.deepEqual(view.edits.map((e) => [e.number, !!e.reason]), [[5, false], [4, false], [3, true]]);
 });

@@ -67,7 +67,7 @@ export const jsm = {
     const data = await json(await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ jql: 'approval = myPending() ORDER BY created DESC', maxResults: 50, fields: ['summary', 'reporter', 'created'] }),
+      body: JSON.stringify({ jql: 'approvals = myPending() ORDER BY created DESC', maxResults: 50, fields: ['summary', 'reporter', 'created'] }),
     }), 'search pending approvals');
     return (data.issues || []).map((i) => ({ issueKey: i.key, summary: i.fields.summary, requester: i.fields.reporter?.displayName || '', created: i.fields.created }));
   },
@@ -130,7 +130,7 @@ export const jsm = {
     const data = await json(await api.asApp().requestJira(route`/rest/api/3/search/jql`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ jql: 'approval = pending() ORDER BY created ASC', maxResults: 50, fields: ['summary'] }),
+      body: JSON.stringify({ jql: 'approvals = pending() ORDER BY created ASC', maxResults: 50, fields: ['summary'] }),
     }), 'search pending approvals');
     const out = [];
     for (const i of data.issues || []) {

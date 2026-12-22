@@ -22,14 +22,21 @@ Checked on Dec 22 2026 on an Atlassian demo site, first by running the app's own
 | An open panel changes to "Reason owed" by itself after Jira's own Decline button is used | Pass, within 10 seconds |
 | Load sample and Remove sample from the Decision trail page | Pass |
 | Sign off a Confluence page, and the line under its title says so | Pass |
+| Edit a signed-off page with no change note: the line says "Changed since sign-off" and the editor is asked why | Pass |
+| Approving with a reason answers Jira's own approval | Pass |
+| Asking the requester a question from the panel | Pass (sending it; nobody has answered one live) |
+| Naming a stand-in from the panel, finding them by name | Pass |
+| The stand-in joins a waiting request when it's opened | Pass |
+| A Rovo Studio agent calls four of the five tools: why decided, waiting on me, declines, page sign-off | Pass |
 
 ## Tested only on the local harness
 
 These are covered by tests and the local harness, but have not been confirmed on a real site:
 - answering as a portal-only customer (someone with no Jira licence)
-- asking the requester a question, and naming a stand-in, from the screen
+- a requester answering a question
+- a stand-in joining the moment they're saved, without opening the request
 - the photo upload and the microphone inside Forge's frame
-- the agent tools called through MCP
+- the asset decisions tool, and any of the tools from an MCP client outside Atlassian
 - the Bitbucket merge check on a real pull request
 
 ## Found by running it live
@@ -39,3 +46,7 @@ These are covered by tests and the local harness, but have not been confirmed on
 - Every existing Confluence page has old edits with no change note, so nobody could give one its first sign-off. The first sign-off now sets the baseline.
 - The portal gives the panel a column about 210 pixels wide. The layout now fits it, and puts the reason first.
 - Jira's own approval box stayed on "waiting" after a decision in the panel until the page was reloaded. The panel now asks Jira to refresh.
+- The search for waiting approvals used a field name Jira doesn't have (`approval` for `approvals`), so the "waiting on me" tool found nothing and the hourly check couldn't find requests. Fixed, with a test.
+- A stand-in was only ever added by the hourly check. They now join when they're saved or when a request is opened.
+- Jira and Confluence were separate installs with separate storage, so an agent on the Jira side couldn't see page sign-offs. The app is now one install, with Confluence optional.
+- Confluence can save one edit as two versions seconds apart, which asked for two reasons. The same person's saves within ten minutes now count as one edit.

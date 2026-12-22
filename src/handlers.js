@@ -61,7 +61,11 @@ export function buildHandlers({ decisions, trail, status, cover, signoff, sample
   }
 
   const panel = {
-    load: guarded(panelView),
+    // A stand-in that can't be added must never stop the panel from opening; the hourly check retries.
+    load: guarded(async (args) => {
+      await cover.addStandIns([args.ctx.issueKey]).catch((e) => console.error('stand-in on open', e.message));
+      return panelView(args);
+    }),
     decide: guarded(async (args) => {
       const { payload, ctx } = args;
       await decisions.decide({ issueKey: ctx.issueKey, accountId: ctx.accountId, decision: payload.decision, reason: payload.reason, evidence: payload.evidence, spoken: payload.spoken });
@@ -84,6 +88,9 @@ export function buildHandlers({ decisions, trail, status, cover, signoff, sample
     setAway: guarded(async (args) => {
       const { payload, ctx } = args;
       await cover.setAway({ accountId: ctx.accountId, displayName: payload.displayName, standInId: payload.standInId, standInName: payload.standInName, from: payload.from, to: payload.to });
+      await jsm.pendingFor(ctx.accountId)
+        .then((mine) => cover.addStandIns([...new Set([ctx.issueKey, ...mine.slice(0, 15).map((r) => r.issueKey)])]))
+        .catch((e) => console.error('stand-in on save', e.message));
       return panelView(args);
     }),
     clearAway: guarded(async (args) => {

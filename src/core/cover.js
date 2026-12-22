@@ -38,9 +38,10 @@ export function createCover({ jsm, store, now = () => new Date().toISOString(), 
 
   const awayNow = (list, accountId, today) => list.find((w) => w.accountId === accountId && w.from <= today && today <= w.to);
 
-  // Runs on a schedule and whenever a request is opened. Adds stand-ins for approvers who are
-  // away and reminds approvers who have sat on a request too long. Returns what it did.
-  async function sweep({ issueKeys } = {}) {
+  // Runs every hour. Adds stand-ins for approvers who are away and reminds approvers who have sat
+  // on a request too long. Returns what it did. With issueKeys and remind: false it only adds
+  // stand-ins, which is what opening a request or saving a stand-in does.
+  async function sweep({ issueKeys, remind = true } = {}) {
     const settings = { ...COVER_DEFAULTS, ...(((await store.getSettings()) || {}).cover || {}) };
     const at = now();
     const today = isoDay(at);
@@ -65,6 +66,7 @@ export function createCover({ jsm, store, now = () => new Date().toISOString(), 
         if (covered.length) await store.set(coveredKey, covered);
 
         // Reminders.
+        if (!remind) continue;
         const waitingSince = a.createdDate || null;
         if (!waitingSince) continue;
         if (Date.parse(at) - Date.parse(waitingSince) < settings.reminderHours * HOUR) continue;
@@ -80,6 +82,11 @@ export function createCover({ jsm, store, now = () => new Date().toISOString(), 
       }
     }
     return done;
+  }
+
+  async function addStandIns(issueKeys) {
+    if (!issueKeys.length || !(await awayList()).length) return;
+    await sweep({ issueKeys, remind: false });
   }
 
   async function coverFor(issueKey) {
@@ -122,5 +129,5 @@ export function createCover({ jsm, store, now = () => new Date().toISOString(), 
 
   const questions = async (issueKey) => (await store.get(QUESTIONS(issueKey))) || [];
 
-  return { setAway, clearAway, myAway, sweep, coverFor, ask, answer, questions };
+  return { setAway, clearAway, myAway, sweep, addStandIns, coverFor, ask, answer, questions };
 }

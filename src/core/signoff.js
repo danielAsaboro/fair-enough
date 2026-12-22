@@ -5,6 +5,7 @@ import { checkReason } from './reason.js';
 import { DecisionError } from './decisions.js';
 
 const KEY = (pageId) => `page:${pageId}`;
+const SAME_EDIT = 10 * 60 * 1000;
 const VERB = { approve: 'approved', reject: 'rejected' };
 
 export function createSignoff({ confluence, store, now = () => new Date().toISOString(), live = { publish: async () => {} } }) {
@@ -18,10 +19,16 @@ export function createSignoff({ confluence, store, now = () => new Date().toISOS
     const versions = last
       ? (await confluence.getVersions(pageId)).filter((v) => v.number > last.version).sort((a, b) => b.number - a.number)
       : [];
-    const edits = versions.map((v) => {
+    const saves = versions.map((v) => {
       const given = rec.editReasons[v.number];
       const reason = (v.message || '').trim() || given?.reason || null;
       return { number: v.number, authorId: v.authorId, authorName: v.authorName, at: v.createdAt, reason, source: (v.message || '').trim() ? 'note' : given ? 'later' : null };
+    });
+    // Confluence can save one edit as several versions moments apart. An unexplained save belongs
+    // to the same person's next save, if that came within ten minutes: one edit, one reason.
+    const edits = saves.filter((e, i) => {
+      const next = saves[i - 1];
+      return e.reason || !next || next.authorId !== e.authorId || Date.parse(next.at) - Date.parse(e.at) > SAME_EDIT;
     });
     return {
       pageId,

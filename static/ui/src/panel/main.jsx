@@ -213,6 +213,8 @@ function Receipt({ status, assets }) {
   );
 }
 
+const shortDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
 function Away({ away, viewerName, busy, onSave, onClear }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -229,7 +231,7 @@ function Away({ away, viewerName, busy, onSave, onClear }) {
   if (away) {
     return (
       <p className="mono away-line">
-        Away {away.from} to {away.to} · {away.standInName} stands in
+        Away {shortDay(away.from)} to {shortDay(away.to)} · {away.standInName} stands in
         <button type="button" className="link-btn" disabled={busy} onClick={onClear}>Back early</button>
       </p>
     );
@@ -322,6 +324,7 @@ function Panel() {
   const openQuestion = data.questions.find((q) => !q.answer);
   // Once there's a decision, the reason comes first; until then, where the request stands does.
   const decided = data.decisions.length > 0;
+  const settled = decided && !data.waitingOn.length;
   const receipt = <Receipt status={data.status} assets={data.assets} />;
   const nothing = !data.decisions.length && !data.waitingOn.length && !data.status;
 
@@ -337,7 +340,7 @@ function Panel() {
               <p className="reason ask">{q.text}</p>
               {q.answer ? (
                 <p className="reason answer">{q.answer}</p>
-              ) : data.isRequester ? (
+              ) : settled ? null : data.isRequester ? (
                 <AnswerForm busy={busy} error={error} onSubmit={(text) => send('answer', { questionId: q.id, text })} />
               ) : (
                 <p className="unwritten"><span className="tag">Waiting for an answer</span></p>

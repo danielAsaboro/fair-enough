@@ -28,7 +28,7 @@ An approver in Jira Service Management can decline a request without a word. ["A
 | Decline a request | One click, no reason | Needs a reason, then answers Jira's own approval as you |
 | The requester sees | "Declined" | Who decided, when and why, who has the request and how long is left |
 | Someone uses Jira's own button | Nothing recorded | **Reason owed**: it's caught, and they're asked for it |
-| The approver is on holiday | The request waits | Their stand-in joins the live approval, and slow decisions get a reminder |
+| The approver is on holiday | The request waits | Their stand-in joins the live approval as soon as they're named, and slow decisions get a reminder |
 | "Why do we decline things?" | Read every ticket | One trail with a count and a CSV |
 
 ![The customer portal: the reason comes first in the panel, and is in the request's activity too](docs/images/live-portal.jpg)
@@ -45,6 +45,8 @@ Approvers can also ask the requester a question first, attach a photo, or speak 
 
 - **Confluence:** sign a page off with a reason. Any later edit without a change note is owed one before the page can be signed off again.
 - **Bitbucket** ([`bitbucket/`](bitbucket), a second app, because Forge doesn't mix Bitbucket and Jira permissions; tested on the local harness so far): a merge check fails while any reviewer's verdict has no reason.
+
+![A Rovo agent quoting the reason a request was approved, and listing declines that still owe one](docs/images/live-agent.jpg)
 
 **For agents:** five read-only tools ([SKILL.md](skills/fair-enough/SKILL.md)) over Atlassian's MCP server. Why was this decided, what's waiting on me, what was declined and why, decisions about an asset, and a page's sign-off. Each answers only for what the caller can already open.
 
